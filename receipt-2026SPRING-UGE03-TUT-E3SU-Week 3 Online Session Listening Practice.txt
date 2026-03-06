@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حذيفة أسامة جمعة - سيرة ذاتية تفاعلية</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts: Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#fafaf9', // stone-50
+                            card: '#ffffff',
+                            text: '#292524', // stone-800
+                            muted: '#78716c', // stone-500
+                            border: '#e7e5e4', // stone-200
+                            accent: '#0f766e', // teal-700
+                            accentLight: '#ccfbf1', // teal-50
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fafaf9; /* brand-bg */
+            color: #292524; /* brand-text */
+            scroll-behavior: smooth;
+        }
+        
+        /* REQUIRED: Chart Container Styling */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 700px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { height: 400px; } 
+        }
+
+        /* Custom UI Styles & Animations */
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            right: 0;
+            background-color: #0f766e;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .nav-link.active {
+            color: #0f766e;
+            font-weight: 700;
+        }
+        
+        .interactive-card {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Accordion Styles */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease, padding 0.4s ease;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            max-height: 800px; /* Arbitrary large number to allow full expansion */
+            opacity: 1;
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+        .accordion-button.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals (Stone) with a Professional Teal Accent -->
+    <!-- Application Structure Plan: The application is designed as a single-page scrolling interactive dashboard to facilitate a non-linear reading experience. Recruiters and managers scan CVs quickly; therefore, a persistent top navigation bar allows instant jumping between sections. The Hero section provides immediate contact info. The Summary acts as a contextual anchor. Skills are visualized interactively to quantify "Advanced" status without reading a bulleted list. Experience utilizes an accordion structure to hide dense responsibilities until explicitly requested (clicked) by the user, reducing initial cognitive load while preserving deep detail. -->
+    <!-- Visualization & Content Choices: Summary: Professional Info -> Goal: Compare & Organize -> Viz/Presentation Method: Interactive Horizontal Bar Chart for Skills (Chart.js), Accordion for Experience (Vanilla JS) -> Interaction: Hover tooltips on charts to see proficiency details, Click-to-expand on experience items to read specific tasks. -> Justification: A horizontal bar chart instantly validates the candidate's core competencies visually. Accordions keep the page length manageable and allow the user to control the flow of information. -> Library/Method: Chart.js for data visualization, Vanilla JS for accordion toggling and active nav state management. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="font-sans antialiased text-brand-text leading-relaxed">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-sm border-b border-brand-border">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-brand-accent tracking-wide">حذيفة أسامة</span>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 space-x-reverse items-center">
+                    <a href="#summary" class="nav-link text-brand-text font-medium hover:text-brand-accent">الملخص</a>
+                    <a href="#skills" class="nav-link text-brand-text font-medium hover:text-brand-accent">المهارات</a>
+                    <a href="#experience" class="nav-link text-brand-text font-medium hover:text-brand-accent">الخبرات</a>
+                    <a href="#education" class="nav-link text-brand-text font-medium hover:text-brand-accent">التعليم</a>
+                </div>
+                <!-- Mobile Menu Button (Unicode Icon) -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-2xl text-brand-text focus:outline-none">☰</button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-brand-border">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col">
+                <a href="#summary" class="block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:bg-brand-accentLight hover:text-brand-accent">الملخص</a>
+                <a href="#skills" class="block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:bg-brand-accentLight hover:text-brand-accent">المهارات</a>
+                <a href="#experience" class="block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:bg-brand-accentLight hover:text-brand-accent">الخبرات</a>
+                <a href="#education" class="block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:bg-brand-accentLight hover:text-brand-accent">التعليم</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Hero Section -->
+        <section id="hero" class="pt-8 pb-4 animate-fade-in text-center md:text-right flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex-1">
+                <div class="inline-block px-4 py-1 rounded-full bg-brand-accentLight text-brand-accent font-semibold text-sm mb-4 border border-teal-200">
+                    متاح للعمل (Available for Hire)
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-brand-text mb-2">حذيفة أسامة جمعة</h1>
+                <h2 class="text-2xl sm:text-3xl font-medium text-brand-muted mb-8">شئون الطلاب ومنظم مواعيد</h2>
+                
+                <div class="flex flex-col sm:flex-row flex-wrap gap-4 justify-center md:justify-start">
+                    <a href="mailto:Hoziafa4omran@gmail.com" class="interactive-card flex items-center justify-center gap-2 bg-white px-5 py-3 rounded-xl border border-brand-border text-brand-text font-medium hover:border-brand-accent transition-colors">
+                        <span class="text-xl">📧</span> Hoziafa4omran@gmail.com
+                    </a>
+                    <a href="tel:+2001284436874" class="interactive-card flex items-center justify-center gap-2 bg-white px-5 py-3 rounded-xl border border-brand-border text-brand-text font-medium hover:border-brand-accent transition-colors">
+                        <span class="text-xl">📞</span> +2001284436874
+                    </a>
+                    <div class="interactive-card flex items-center justify-center gap-2 bg-white px-5 py-3 rounded-xl border border-brand-border text-brand-text font-medium">
+                        <span class="text-xl">📍</span> الإسكندرية، مصر
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section id="summary" class="scroll-mt-24">
+            <div class="mb-6">
+                <h3 class="text-3xl font-bold text-brand-text flex items-center gap-3">
+                    <span>💡</span> الملخص المهني
+                </h3>
+                <p class="mt-2 text-brand-muted">
+                    يقدم هذا القسم نظرة عامة شاملة على مسيرتي الأكاديمية والمهنية. تم تصميمه لتوفير فهم سريع لقدراتي في الإدارة المكتبية والتنظيم، مع التركيز على الكفاءة التشغيلية كهدف أساسي.
+                </p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-2xl border border-brand-border shadow-sm">
+                <div class="grid md:grid-cols-2 gap-8 relative">
+                    <!-- Column 1 -->
+                    <div class="space-y-4">
+                        <p class="text-lg leading-relaxed">
+                            خريج جامعة الأزهر، حاصل على درجة الليسانس في التاريخ والحضارة، وأتميز بالدقة والاهتمام بالتفاصيل. محترف عالي التنظيم أتمتع بخبرة عملية في الإدارة المكتبية وجدولة المواعيد في بيئات العمل سريعة الوتيرة.
+                        </p>
+                        <ul class="space-y-2 mt-4 text-brand-muted">
+                            <li class="flex items-center gap-2"><span>▪</span> إدارة جداول المواعيد المعقدة</li>
+                            <li class="flex items-center gap-2"><span>▪</span> تنسيق مواعيد العملاء والطلاب</li>
+                            <li class="flex items-center gap-2"><span>▪</span> الاحتفاظ بسجلات دقيقة ومنظمة</li>
+                        </ul>
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="space-y-4 md:border-r md:border-brand-border md:pr-8">
+                        <p class="text-lg leading-relaxed">
+                            محترف متمرس متخصص في شئون الطلاب وتنظيم المواعيد لتعزيز الكفاءة التشغيلية. أركز بشكل كبير على الاستفادة من المهارات التنظيمية لدعم بيئات العمل الديناميكية وتعزيز ثقافة التحسين المستمر.
+                        </p>
+                        <div class="mt-4 bg-brand-bg p-4 rounded-lg border border-brand-border">
+                            <strong class="text-brand-accent">الهدف الأساسي:</strong> ضمان التنسيق السلس، حل النزاعات بفعالية، وتقديم تواصل مهني واحترافي على الدوام.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section (Interactive Chart) -->
+        <section id="skills" class="scroll-mt-24">
+            <div class="mb-6">
+                <h3 class="text-3xl font-bold text-brand-text flex items-center gap-3">
+                    <span>🎯</span> المهارات الأساسية
+                </h3>
+                <p class="mt-2 text-brand-muted">
+                    يستعرض الرسم البياني التفاعلي أدناه مستوى كفاءتي في المهارات الرئيسية المرتبطة بشئون الطلاب والإدارة المكتبية. <strong>تفاعل مع الرسم:</strong> قم بتمرير مؤشر الماوس فوق الأشرطة لقراءة تفاصيل التقييم لكل مهارة.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-brand-border shadow-sm">
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                <div class="text-center mt-4 text-sm text-brand-muted">
+                    * جميع المهارات المذكورة أعلاه مصنفة بدرجة إجادة <span class="font-bold text-brand-accent">"متقدم"</span>.
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section (Interactive Accordion) -->
+        <section id="experience" class="scroll-mt-24">
+            <div class="mb-6">
+                <h3 class="text-3xl font-bold text-brand-text flex items-center gap-3">
+                    <span>💼</span> الخبرة العملية
+                </h3>
+                <p class="mt-2 text-brand-muted">
+                    تسلسل زمني لأدواري المهنية. تم هيكلة هذا القسم بنظام تفاعلي (Accordion) لتجنب الزحام البصري. <strong>تعليمات:</strong> انقر على المسمى الوظيفي أدناه لتوسيع القسم واستكشاف المهام والمسؤوليات التفصيلية.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Job Entry -->
+                <div class="bg-white rounded-2xl border border-brand-border shadow-sm overflow-hidden interactive-card">
+                    <button class="accordion-button w-full px-6 py-6 text-right flex flex-col md:flex-row justify-between items-start md:items-center bg-white hover:bg-brand-bg transition-colors focus:outline-none" onclick="toggleAccordion(this)">
+                        <div>
+                            <h4 class="text-2xl font-bold text-brand-text">شئون الطلاب ومنظم مواعيد</h4>
+                            <div class="text-brand-accent font-semibold mt-2 flex flex-wrap gap-2 items-center">
+                                <span>🏢 عمل مكتبي، سموحة</span>
+                                <span class="hidden md:inline text-brand-border">|</span>
+                                <span class="bg-brand-accentLight text-brand-accent px-2 py-1 rounded text-sm">يناير 2024 - ديسمبر 2025</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex items-center gap-3 text-brand-muted font-medium">
+                            <span class="text-sm">عرض التفاصيل</span>
+                            <span class="accordion-icon text-xl text-brand-accent">▼</span>
+                        </div>
+                    </button>
+                    
+                    <div class="accordion-content px-6 md:px-10 bg-brand-bg border-t border-brand-border">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Left Column -->
+                            <ul class="space-y-4 text-brand-text list-none">
+                                <li class="flex gap-3">
+                                    <span class="text-brand-accent text-lg mt-0.5">🗓️</span>
+                                    <div>
+                                        <strong class="block text-brand-text mb-1">إدارة جداول المواعيد</strong>
+                                        <span class="text-brand-muted text-sm leading-relaxed">تنظيم وتنسيق المواعيد والاجتماعات اليومية بكفاءة عالية لضمان عدم وجود أي تضارب في الجداول.</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="text-brand-accent text-lg mt-0.5">💬</span>
+                                    <div>
+                                        <strong class="block text-brand-text mb-1">تواصل العملاء</strong>
+                                        <span class="text-brand-muted text-sm leading-relaxed">العمل كنقطة اتصال أولى، وإدارة المراسلات المهنية عبر الهاتف والبريد الإلكتروني بفعالية.</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="text-brand-accent text-lg mt-0.5">⚡</span>
+                                    <div>
+                                        <strong class="block text-brand-text mb-1">تحديد أولويات المهام</strong>
+                                        <span class="text-brand-muted text-sm leading-relaxed">القدرة على إدارة حجم كبير من جداول المواعيد والمهام في بيئة عمل سريعة الوتيرة.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <!-- Right Column -->
+                            <ul class="space-y-4 text-brand-text list-none">
+                                <li class="flex gap-3">
+                                    <span class="text-brand-accent text-lg mt-0.5">📂</span>
+                                    <div>
+                                        <strong class="block text-brand-text mb-1">الإدارة المكتبية</strong>
+                                        <span class="text-brand-muted text-sm leading-relaxed">الحفاظ على أنظمة حفظ ملفات منظمة وتقديم الدعم الإداري الأساسي لفريق العمل.</span>
+                                    </div>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="text-brand-accent text-lg mt-0.5">🤝</span>
+                                    <div>
+                                        <strong class="block text-brand-text mb-1">تنسيق المواعيد للطلاب</strong>
+                                        <span class="text-brand-muted text-sm leading-relaxed">تنسيق مواعيد الطلاب المختلفة لتنظيم الجداول اليومية، مما أدى إلى تحسين إمكانية الوصول وسرعة الاستجابة لاحتياجاتهم.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education Section -->
+        <section id="education" class="scroll-mt-24 mb-16">
+            <div class="mb-6">
+                <h3 class="text-3xl font-bold text-brand-text flex items-center gap-3">
+                    <span>🎓</span> التعليم
+                </h3>
+                <p class="mt-2 text-brand-muted">
+                    الخلفية الأكاديمية والمؤهلات التي ساهمت في صقل المهارات البحثية والتنظيمية اللازمة لدعم أدائي المهني.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl border border-brand-border shadow-sm interactive-card flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div class="flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-full bg-brand-accentLight flex items-center justify-center text-2xl text-brand-accent shrink-0">
+                        🏛️
+                    </div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-brand-text mb-1">درجة الليسانس، التاريخ والحضارة</h4>
+                        <p class="text-brand-accent text-lg font-medium">كلية اللغة العربية بإيتاي البارود - جامعة الأزهر</p>
+                    </div>
+                </div>
+                <div class="bg-brand-bg px-5 py-3 rounded-xl border border-brand-border text-brand-text font-bold shadow-sm shrink-0 flex items-center gap-2">
+                    <span>⏳</span> يناير 2020 - سبتمبر 2024
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-brand-border py-8 mt-12">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <p class="font-medium text-brand-text">© 2026 حذيفة أسامة جمعة. جميع الحقوق محفوظة.</p>
+            <p class="text-sm mt-2 text-brand-muted">سيرة ذاتية تفاعلية مصممة لتجربة استكشاف أمثل وتوضيح البيانات بشكل مرئي.</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic (Vanilla JS & Chart.js) -->
+    <script>
+        // --- 1. State Management & Base Data ---
+        const appState = {
+            skillsData: {
+                labels: [
+                    'الجدولة وتنسيق المواعيد',
+                    'إدخال البيانات',
+                    'حفظ السجلات',
+                    'حل النزاعات',
+                    'تخطيط الفعاليات',
+                    'المهارات التنظيمية'
+                ],
+                // All skills in the report are "Advanced" (متقدم)
+                // We use 100 to represent the maximum level visually.
+                proficiencyLevels: [100, 100, 100, 100, 100, 100], 
+                descriptions: [
+                    'إدارة المواعيد المعقدة ومنع التضارب.',
+                    'دقة عالية وسرعة في إدخال وتحديث البيانات.',
+                    'تنظيم الملفات والوصول السريع للمعلومات.',
+                    'التعامل باحترافية مع شكاوى العملاء والطلاب.',
+                    'تنسيق اللقاءات والاجتماعات بكفاءة.',
+                    'ترتيب الأولويات وإدارة بيئة العمل المكتبية.'
+                ]
+            }
+        };
+
+        // --- 2. Initialize Chart.js (Visualization) ---
+        function initSkillsChart() {
+            const canvas = document.getElementById('skillsChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Global Chart config for Arabic font
+            Chart.defaults.font.family = "'Tajawal', sans-serif";
+            Chart.defaults.color = '#78716c';
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: appState.skillsData.labels,
+                    datasets: [{
+                        label: 'مستوى الكفاءة (متقدم)',
+                        data: appState.skillsData.proficiencyLevels,
+                        backgroundColor: 'rgba(15, 118, 110, 0.8)', // brand-accent
+                        hoverBackgroundColor: 'rgba(15, 118, 110, 1)',
+                        borderColor: '#0f766e',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal bar chart for easier label reading
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL: allows the CSS container to manage height
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(41, 37, 36, 0.95)', // brand-text
+                            titleFont: { size: 16, family: "'Tajawal', sans-serif", weight: 'bold' },
+                            bodyFont: { size: 14, family: "'Tajawal', sans-serif" },
+                            padding: 12,
+                            displayColors: false,
+                            rtl: true,
+                            textDirection: 'rtl',
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    const desc = appState.skillsData.descriptions[index];
+                                    return [
+                                        'التقييم: متقدم',
+                                        'الوصف: ' + desc
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 110, // Gives a bit of headroom
+                            display: false, // Clean look, hide numbers
+                        },
+                        y: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: { size: 14, weight: 'bold' },
+                                color: '#292524'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // --- 3. Interactive Accordion Logic (Interaction Handling) ---
+        function toggleAccordion(button) {
+            const content = button.nextElementSibling;
+            const isOpen = content.classList.contains('open');
+            
+            // Close all other accordions (if there were multiple experience entries)
+            document.querySelectorAll('.accordion-content').forEach(item => {
+                item.classList.remove('open');
+            });
+            document.querySelectorAll('.accordion-button').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // If it wasn't open, open it
+            if (!isOpen) {
+                button.classList.add('active');
+                content.classList.add('open');
+            }
+        }
+
+        // --- 4. Navigation & Scroll Spy (Functional Navigation) ---
+        function setupNavigation() {
+            const sections = document.querySelectorAll("section");
+            const navLinks = document.querySelectorAll(".nav-link");
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // Scroll Spy
+            window.addEventListener("scroll", () => {
+                let current = "";
+                const scrollY = window.pageYOffset;
+
+                sections.forEach((section) => {
+                    const sectionHeight = section.offsetHeight;
+                    const sectionTop = section.offsetTop - 150; // Offset for sticky header
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        current = section.getAttribute("id");
+                    }
+                });
+
+                navLinks.forEach((link) => {
+                    link.classList.remove("active");
+                    if (link.getAttribute("href").includes(current) && current !== "") {
+                        link.classList.add("active");
+                    }
+                });
+            });
+
+            // Mobile Menu Toggle
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.innerHTML = mobileMenu.classList.contains('hidden') ? '☰' : '✕';
+            });
+
+            // Close mobile menu on click
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuBtn.innerHTML = '☰';
+                });
+            });
+        }
+
+        // --- 5. Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initSkillsChart();
+            setupNavigation();
+            
+            // Open the first accordion by default to show functionality
+            const firstAccordionBtn = document.querySelector('.accordion-button');
+            if(firstAccordionBtn) {
+                // Small delay for visual effect after page load
+                setTimeout(() => toggleAccordion(firstAccordionBtn), 500);
+            }
+        });
+    </script>
+</body>
+</html>
